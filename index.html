@@ -664,6 +664,48 @@
   </script>
 
   <script>
+    (function () {
+      // 3-second countdown applies ONLY to the first mobile button.
+      var button = document.getElementById('mobile-start-chat');
+      var label = document.getElementById('mobile-start-chat-text');
+      if (!button || !label) return;
+
+      var originalText = label.textContent;
+      var seconds = 3;
+      var russian = /^ru(?:-|$)/i.test(document.documentElement.lang || navigator.language || '');
+      var timer = null;
+
+      button.setAttribute('aria-disabled', 'true');
+
+      button.addEventListener('click', function (event) {
+        if (seconds > 0) {
+          event.preventDefault();
+          event.stopPropagation();
+        }
+      });
+
+      function renderCountdown() {
+        label.textContent = russian ? ('Подождите ' + seconds + ' сек.') : ('Please wait ' + seconds + ' sec.');
+      }
+
+      renderCountdown();
+      timer = window.setInterval(function () {
+        seconds -= 1;
+
+        if (seconds <= 0) {
+          window.clearInterval(timer);
+          label.textContent = originalText;
+          button.removeAttribute('aria-disabled');
+          seconds = 0;
+          return;
+        }
+
+        renderCountdown();
+      }, 1000);
+    })();
+  </script>
+
+  <script>
     document.getElementById('year').textContent = new Date().getFullYear();
   </script>
 </body>
